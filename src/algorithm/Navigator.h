@@ -1,8 +1,8 @@
 #ifndef NAVIGATOR_H
 #define NAVIGATOR_H
 #include "Graph.h"
-#include "common/RouteData.h"
-#include <algorithm/PathFindingStrategy.h>
+#include "src/algorithm/PathFindingStrategy.h"
+#include "src/common/RouteData.h"
 #include <memory>
 
 class Navigator

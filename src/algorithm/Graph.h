@@ -1,7 +1,7 @@
 #ifndef GRAPH_H
 #define GRAPH_H
-#include "common/Edge.h"
-#include "common/Vertex.h"
+#include "src/common/Edge.h"
+#include "src/common/Vertex.h"
 #include <string>
 #include <vector>
 const double PI = 3.14159265358979323846;
@@ -18,7 +18,8 @@ public:
   Graph (bool bidiracted);
 
   void checkVertex (int v) const;
-  double haversine (double lat1, double lat2, double long1, double long2);
+  double haversine (double lat1, double lat2, double long1,
+                    double long2) const;
   const Vertex &addVertex (const std::string &name, double elevation,
                            double latitude, double longitude);
   void addEdge (int from, int to, double distance, double ascent,
@@ -26,8 +27,8 @@ public:
   void addEdgeFromVertexs (const Vertex &A, const Vertex &B);
   const std::vector<Edge> &checkNeighbours (int v) const;
   int size () const;
-  const Vertex &get_vertex (int v) const;
-  const Edge &get_edge (int from, int to) const;
+  const Vertex &getVertex (int v) const;
+  const Edge &getEdge (int from, int to) const;
   bool IsBidirected () const;
 };
 

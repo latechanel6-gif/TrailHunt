@@ -26,8 +26,23 @@ add_library(core STATIC
     src/ui/pugixml.cpp
     src/ui/pugixml.hpp
     src/ui/pugiconfig.hpp
+    services/Equipment.cpp
+    services/Equipment.h
+    services/Hike.cpp
+    services/Hike.h
+    services/Route.cpp
+    services/Route.h
+    services/EquipmentManager.h
+    services/EquipmentManager.cpp
+    repositories/EquipmentRepository.h
+    trailhunt.db
+    database/db.h
+    database/db.cpp
+    repositories/IRepository.h
+    repositories/EquipmentRepository.cpp
+
 )
-target_include_directories(core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # ---------- 2. Програма ----------
 set(PROJECT_SOURCES
@@ -41,6 +56,8 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${PROJECT_SOURCES})
 add_executable(APP ${PROJECT_SOURCES})
 target_link_libraries(APP PRIVATE core Qt${QT_VERSION_MAJOR}::Widgets)
 
+find_package(SQLite3 REQUIRED)
+target_link_libraries(core PUBLIC SQLite::SQLite3)
 # ---------- 3. Тести ----------
 include(FetchContent)
 FetchContent_Declare(googletest

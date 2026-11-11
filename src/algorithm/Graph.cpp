@@ -11,7 +11,7 @@ Graph::checkVertex (int v) const
 }
 
 double
-Graph::haversine (double lat1, double lat2, double long1, double long2)
+Graph::haversine (double lat1, double lat2, double long1, double long2) const
 {
   lat1 *= PI / 180.0;
   lat2 *= PI / 180.0;
@@ -90,14 +90,14 @@ Graph::size () const
 }
 
 const struct Vertex &
-Graph::get_vertex (int v) const
+Graph::getVertex (int v) const
 {
   checkVertex (v);
   return this->vertices_[v];
 }
 
 const Edge &
-Graph::get_edge (int from, int to) const
+Graph::getEdge (int from, int to) const
 {
   checkVertex (from);
   checkVertex (to);

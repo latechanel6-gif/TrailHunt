@@ -1,6 +1,6 @@
-#include "algorithm/Graph.h"
-#include "algorithm/Navigator.h"
-#include "algorithm/PathFindingStrategy.h"
+#include "src/algorithm/Graph.h"
+#include "src/algorithm/Navigator.h"
+#include "src/algorithm/PathFindingStrategy.h"
 #include <gtest/gtest.h>
 #include <memory>
 #include <stdexcept>
@@ -207,4 +207,98 @@ TEST (BalancedModeTest, PrefersLongerRouteWithLessAscent)
 
   std::vector<int> expectedBalanced = { A.idx, C.idx, D.idx };
   EXPECT_EQ (balancedPath, expectedBalanced);
+}
+
+// A*
+
+class AStarStrategyTest : public ::testing::Test
+{
+protected:
+  AStarStrategy astar;
+};
+TEST_F (AStarStrategyTest, FindsShortestDistancePath)
+{
+  Graph g;
+
+  // 0 ---- 1 ---- 3
+  //  \           /
+  //   ----- 2 ---
+
+  Vertex A, B, C, D;
+
+  A = g.addVertex ("A", 1000.0, 48.000, 24.000);
+  B = g.addVertex ("B", 1400.0, 48.000, 24.004);
+  C = g.addVertex ("C", 1000.0, 48.006, 24.004);
+  D = g.addVertex ("D", 1000.0, 48.000, 24.020);
+
+  g.addEdge (A.idx, B.idx, 2.0, 200.0, 9.0, 0.0);
+  g.addEdge (B.idx, D.idx, 2.0, 0.0, 0.0, 0.0);
+  g.addEdge (A.idx, C.idx, 1.0, 0.0, 0.0, 0.0);
+  g.addEdge (C.idx, D.idx, 10.0, 0.0, 0.0, 0.0);
+
+  std::vector<int> path
+      = astar.findPath (g, { 0, 3 }, PathFindingStrategy::RouteMode::Distance);
+
+  EXPECT_EQ (path, (std::vector<int>{ 0, 1, 3 }));
+}
+
+TEST_F (AStarStrategyTest, ReturnsEmptyPathWhenTargetIsUnreachable)
+{
+  Graph g;
+  Vertex A, B, C, D;
+
+  A = g.addVertex ("A", 1000.0, 48.000, 24.000);
+  B = g.addVertex ("B", 1400.0, 48.000, 24.004);
+  C = g.addVertex ("C", 1000.0, 48.006, 24.004);
+
+  g.addEdge (A.idx, B.idx, 2.0, 200.0, 9.0, 0.0);
+
+  // Створи три вершини.
+  // З'єднай 0 з 1, але залиш 2 ізольованою.
+
+  EXPECT_ANY_THROW (
+      astar.findPath (g, { 0, 2 }, PathFindingStrategy::RouteMode::Distance));
+}
+TEST_F (AStarStrategyTest, StartEqualsTarget)
+{
+  Graph g;
+  Vertex A = g.addVertex ("A", 1000.0, 48.000, 24.000);
+
+  std::vector<int> path = astar.findPath (
+      g, { A.idx, A.idx }, PathFindingStrategy::RouteMode::Distance);
+
+  EXPECT_EQ (path, (std::vector<int>{ A.idx }));
+}
+TEST_F (AStarStrategyTest, FindsPathThroughMultipleWaypoints)
+{
+  Graph g;
+
+  Vertex A = g.addVertex ("A", 1000.0, 48.000, 24.000);
+  Vertex B = g.addVertex ("B", 1000.0, 48.001, 24.000);
+  Vertex C = g.addVertex ("C", 1000.0, 48.002, 24.000);
+
+  g.addEdge (A.idx, B.idx, 2.0, 0.0, 0.0, 0.0);
+  g.addEdge (B.idx, C.idx, 3.0, 0.0, 0.0, 0.0);
+
+  std::vector<int> path = astar.findPath (
+      g, { A.idx, B.idx, C.idx }, PathFindingStrategy::RouteMode::Distance);
+
+  EXPECT_EQ (path, (std::vector<int>{ A.idx, B.idx, C.idx }));
+}
+TEST_F (AStarStrategyTest, ChoosesDirectShortestPath)
+{
+  Graph g;
+
+  Vertex A = g.addVertex ("A", 1000.0, 48.000, 24.000);
+  Vertex B = g.addVertex ("B", 1000.0, 48.001, 24.000);
+  Vertex C = g.addVertex ("C", 1000.0, 48.002, 24.000);
+
+  g.addEdge (A.idx, C.idx, 2.0, 0.0, 0.0, 0.0);
+  g.addEdge (A.idx, B.idx, 1.0, 0.0, 0.0, 0.0);
+  g.addEdge (B.idx, C.idx, 5.0, 0.0, 0.0, 0.0);
+
+  std::vector<int> path = astar.findPath (
+      g, { A.idx, C.idx }, PathFindingStrategy::RouteMode::Distance);
+
+  EXPECT_EQ (path, (std::vector<int>{ A.idx, C.idx }));
 }

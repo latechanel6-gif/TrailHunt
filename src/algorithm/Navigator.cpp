@@ -1,5 +1,5 @@
 #include "Navigator.h"
-#include <common/Edge.h>
+#include <src/common/Edge.h>
 Navigator::Navigator (const Graph &graph,
                       std::unique_ptr<PathFindingStrategy> strategy)
     : graph_ (graph), strategy_ (std::move (strategy))
@@ -25,7 +25,7 @@ Navigator::routeThrough (std::vector<int> &waypoints,
 
   for (std::size_t i = 0; i + 1 < vertexIds.size (); ++i)
     {
-      Edge edge = this->graph_.get_edge (vertexIds[i], vertexIds[i + 1]);
+      Edge edge = this->graph_.getEdge (vertexIds[i], vertexIds[i + 1]);
       distanceKm += edge.distance;
       elevationGain += edge.ascent;
       estimatedTime += edge.estimatedTime;

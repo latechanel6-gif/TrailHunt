@@ -1,6 +1,6 @@
 #ifndef PATHFINDINGSTRATEGY_H
 #define PATHFINDINGSTRATEGY_H
-#include "algorithm/Graph.h"
+#include "src/algorithm/Graph.h"
 #include <vector>
 
 class PathFindingStrategy
@@ -30,7 +30,8 @@ public:
 class AStarStrategy : public PathFindingStrategy
 {
 private:
-  double heuristik (const Graph &graph, int start, int target);
+  double heuristik (const Graph &g, int start, int target,
+                    RouteMode mode) const;
 
 public:
   std::vector<int> findPath (const Graph &g, std::vector<int> waypoints,
