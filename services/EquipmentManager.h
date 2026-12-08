@@ -1,13 +1,17 @@
+#ifndef EQUIPMENTMANAGER_H
+#define EQUIPMENTMANAGER_H
 
-#ifndef EQUIPMENT_MANAGER_H
-#define EQUIPMENT_MANAGER_H
-
+#include "repositories/EquipmentRepository.h"
+#include "services/Equipment.h"
 #include <string>
 #include <vector>
 
-#include "Equipment.h"
-
-#include "repositories/EquipmentRepository.h"
+enum class SortField
+{
+  Name,
+  Weight,
+  Category
+};
 
 class EquipmentManager
 {
@@ -18,18 +22,20 @@ private:
 public:
   explicit EquipmentManager (EquipmentRepository &repository);
 
-  void load () const;
-  void add (Equipment item);
-  void update (const Equipment &item);
-  void remove (int id);
+  void load ();
+
+  bool add (Equipment item);
+  bool update (const Equipment &item);
+  bool remove (int id);
 
   const std::vector<Equipment> &items () const;
 
-  std::vector<Equipment> searchByName (std::string query) const;
+  std::vector<Equipment> searchByName (const std::string &query) const;
   std::vector<Equipment> filterByCategory (Category c) const;
   std::vector<Equipment> filterByWeight (double min, double max) const;
 
+  void sortBy (SortField field, bool ascending);
   double totalWeight () const;
 };
 
-#endif // EQUIPMENT_MANAGER_H
+#endif // EQUIPMENTMANAGER_H

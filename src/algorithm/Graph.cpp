@@ -52,8 +52,8 @@ Graph::addEdge (int from, int to, double distance, double ascent,
     {
       throw std::invalid_argument ("Edge values cannot be negative");
     }
-    this->adjacent_[from].push_back (
-        { to, distance, ascent, descent, estimatedTime });
+  this->adjacent_[from].push_back (
+      { to, distance, ascent, descent, estimatedTime });
   if (bidirected_)
     {
       double reverseTime = ((distance / 1000.0) / 5.0) + (descent / 600.0);
@@ -94,6 +94,13 @@ Graph::getVertex (int v) const
 {
   checkVertex (v);
   return this->vertices_[v];
+}
+
+void
+Graph::setVertexId (int v, int dbId)
+{
+  checkVertex (v);
+  vertices_[v].id = dbId;
 }
 
 const Edge &

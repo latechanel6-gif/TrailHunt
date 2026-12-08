@@ -17,7 +17,7 @@ public:
   virtual std::vector<int>
   findPath (const Graph &g, std::vector<int> waypoints, RouteMode mode) const
       = 0;
-  ~PathFindingStrategy () = default;
+  virtual ~PathFindingStrategy () = default;
 };
 
 class DijkstraStrategy : public PathFindingStrategy

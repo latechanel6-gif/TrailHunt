@@ -18,6 +18,7 @@ EquipmentRepository::getAll () const
       != SQLITE_OK)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << "\n";
+      return result;
     }
 
   int rc;
@@ -74,12 +75,14 @@ EquipmentRepository::getById (int id) const
       != SQLITE_OK)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << "\n";
+      return equipment;
     }
 
   if (sqlite3_bind_int (stmt, 1, id) != SQLITE_OK)
     {
-      sqlite3_finalize (stmt);
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
+      sqlite3_finalize (stmt);
+      return equipment;
     }
 
   int rc = sqlite3_step (stmt);
@@ -112,7 +115,7 @@ EquipmentRepository::getById (int id) const
             }
         }
     }
-  if (rc != SQLITE_DONE)
+  else if (rc != SQLITE_DONE)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
     }
@@ -223,7 +226,7 @@ EquipmentRepository::update (int id, const EquipmentUpdate &changes)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
       sqlite3_finalize (stmt);
-      return -1;
+      return false;
     }
 
   int index = 1;
@@ -236,7 +239,7 @@ EquipmentRepository::update (int id, const EquipmentUpdate &changes)
         {
           std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
           sqlite3_finalize (stmt);
-          return -1;
+          return false;
         }
     }
 
@@ -246,7 +249,7 @@ EquipmentRepository::update (int id, const EquipmentUpdate &changes)
         {
           std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
           sqlite3_finalize (stmt);
-          return -1;
+          return false;
         }
     }
 
@@ -261,23 +264,24 @@ EquipmentRepository::update (int id, const EquipmentUpdate &changes)
         {
           std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
           sqlite3_finalize (stmt);
-          return -1;
+          return false;
         }
     }
   if (sqlite3_bind_int (stmt, index, id) != SQLITE_OK)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
       sqlite3_finalize (stmt);
-      return -1;
+      return false;
     };
   if (sqlite3_step (stmt) != SQLITE_DONE)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
       sqlite3_finalize (stmt);
-      return -1;
+      return false;
     }
   sqlite3_finalize (stmt);
-  return true;
+  // sqlite3_changes () == 0 означає, що предмета з таким id немає
+  return sqlite3_changes (database_.connection ()) > 0;
 }
 
 bool
@@ -292,21 +296,19 @@ EquipmentRepository::remove (int id)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
       sqlite3_finalize (stmt);
-      return -1;
+      return false;
     }
 
   if (sqlite3_bind_int (stmt, 1, id) != SQLITE_OK)
     {
       std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
       sqlite3_finalize (stmt);
-      return -1;
+      return false;
     }
-  if (sqlite3_step (stmt) != SQLITE_DONE)
-    {
-      std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
-      sqlite3_finalize (stmt);
-      return -1;
-    }
+
+  bool ok = sqlite3_step (stmt) == SQLITE_DONE;
+  if (!ok)
+    std::cerr << sqlite3_errmsg (database_.connection ()) << '\n';
   sqlite3_finalize (stmt);
-  return true;
+  return ok && sqlite3_changes (database_.connection ()) > 0;
 }

@@ -133,8 +133,9 @@ AStarStrategy::findPath (const Graph &g, std::vector<int> waypoints,
         {
           auto [f, v] = heap.top ();
           heap.pop ();
+          const double d = weight[v]; // g(v), без евристики
 
-          if (f > weight[v] + heuristik (g, v, waypoints[i + 1], mode))
+          if (f > d + heuristik (g, v, waypoints[i + 1], mode))
             continue;
 
           if (v == waypoints[i + 1])
@@ -143,7 +144,7 @@ AStarStrategy::findPath (const Graph &g, std::vector<int> waypoints,
           for (const Edge &e : g.checkNeighbours (v))
             {
               double w = edgeWeight (e, mode);
-              double nd = f + w;
+              double nd = d + w;
               if (nd < weight[e.to])
                 {
                   weight[e.to] = nd;

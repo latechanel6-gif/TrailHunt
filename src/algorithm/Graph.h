@@ -28,6 +28,7 @@ public:
   const std::vector<Edge> &checkNeighbours (int v) const;
   int size () const;
   const Vertex &getVertex (int v) const;
+  void setVertexId (int v, int dbId); // id вершини в БД
   const Edge &getEdge (int from, int to) const;
   bool IsBidirected () const;
 };

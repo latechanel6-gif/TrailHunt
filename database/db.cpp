@@ -7,6 +7,22 @@ Database::Database () : path_ ("/home/volodia/Cursova_oop/APP/trailhunt.db") {}
 Database::~Database () { close (); }
 
 bool
+Database::open (const std::string &path)
+{
+  close ();
+  path_ = path;
+
+  if (sqlite3_open (path_.c_str (), &db_) != SQLITE_OK)
+    {
+      std::cerr << sqlite3_errmsg (db_) << "\n";
+      return false;
+    }
+
+  sqlite3_exec (db_, "PRAGMA foreign_keys = ON;", nullptr, nullptr, nullptr);
+  return true;
+}
+
+bool
 Database::open ()
 {
   if (db_ != nullptr)

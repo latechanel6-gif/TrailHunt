@@ -1,37 +1,27 @@
-#include <iostream>
-#include <vector>
-
 #include "database/db.h"
-#include "repositories/EquipmentRepository.h"
-#include "services/Equipment.h"
+#include "src/MainWindow.h"
+#include <QApplication>
+#include <QMessageBox>
 
 int
-main ()
+main (int argc, char *argv[])
 {
-  Equipment eqic;
+  QApplication app (argc, argv);
+
+  // Шлях до БД: перший аргумент командного рядка, інакше шлях за замовчуванням
   Database db;
-  if (!db.open ())
+  const bool opened = argc > 1 ? db.open (std::string (argv[1])) : db.open ();
+  if (!opened)
     {
-      std::cerr << "Failed to open database\n";
+      QMessageBox::critical (nullptr, "TrailHunt",
+                             "Не вдалося відкрити базу даних.\n"
+                             "Запуск: APP шлях/до/trailhunt.db");
       return 1;
     }
 
-  EquipmentRepository repo (db);
+  MainWindow window (db);
+  window.show ();
+  window.fitMap ();
 
-  Equipment eq = repo.getById (45);
-  std::string category = eqic.toString (eq.getCategory ());
-
-  std::cout << eq.getId () << " | " << eq.getName () << " | "
-            << eq.getWeight () << " kg | category: " << category << "\n";
-
-  if (repo.remove (63) != true)
-    {
-      std::cout << "Fuck you";
-    }
-  else
-    {
-      std::cout << "Hello";
-    }
-
-  return 0;
+  return app.exec ();
 }

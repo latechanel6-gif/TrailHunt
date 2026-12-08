@@ -15,6 +15,7 @@ public:
   Database &operator= (const Database &) = delete;
 
   bool open ();
+  bool open (const std::string &path); // новий
   void close ();
 
   bool execute (const std::string &sql);
